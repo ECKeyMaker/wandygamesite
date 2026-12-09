@@ -1,0 +1,59 @@
+---
+import { site } from '../content/site';
+const { title, images } = site.gallery;
+---
+
+<section class="section gallery" aria-labelledby="gallery-title">
+  <div class="container">
+    <h2 id="gallery-title" class="title" data-reveal>{title}</h2>
+  </div>
+  <!-- Horizontal swipe strip on phones, centred row on desktop -->
+  <ul class="strip" data-reveal style="--delay: 0.1s">
+    {
+      images.map((img, i) => (
+        <li class="phone" style={`--tilt: ${(i % 2 ? 1 : -1) * 2}deg`}>
+          <img src={img.src} alt={img.alt} loading="lazy" decoding="async" width="720" height="1280" />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .gallery {
+    padding-top: 0;
+  }
+  .title {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+  .strip {
+    list-style: none;
+    display: flex;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    padding: 1.5rem max(var(--pad), (100% - var(--max)) / 2) 3rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  .strip > li {
+    flex: 0 0 min(62vw, 15rem);
+    scroll-snap-align: center;
+    rotate: var(--tilt);
+    transition:
+      rotate 0.35s ease,
+      translate 0.35s ease;
+  }
+  .strip > li:hover {
+    rotate: 0deg;
+    translate: 0 -0.5rem;
+  }
+  @media (min-width: 70rem) {
+    .strip {
+      justify-content: center;
+    }
+  }
+</style>

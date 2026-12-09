@@ -1,0 +1,67 @@
+---
+import { site } from '../content/site';
+import Wordmark from './Wordmark.astro';
+
+const socials = site.footer.socials.filter((s) => s.href);
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container inner">
+    <a href="#top" class="logo" aria-label={`${site.name}, back to top`}><Wordmark sizes="12rem" /></a>
+    {
+      socials.length > 0 && (
+        <ul class="socials">
+          {socials.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="contact">Press & business: <a href={`mailto:${site.footer.email}`}>{site.footer.email}</a></p>
+    <p class="legal">© {year} {site.name}. All rights reserved.</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: 4rem calc(3rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .inner {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    text-align: center;
+  }
+  .logo {
+    display: block;
+    width: 12rem;
+  }
+  .socials {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    font-weight: 700;
+  }
+  a {
+    text-decoration-color: rgb(255 255 255 / 0.3);
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    color: var(--ink);
+  }
+  .legal {
+    font-size: 0.85rem;
+    opacity: 0.7;
+  }
+</style>

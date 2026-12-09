@@ -1,0 +1,90 @@
+---
+import { site } from '../content/site';
+import Wordmark from './Wordmark.astro';
+
+const links = [
+  { href: '#about', label: 'About' },
+  { href: '#features', label: 'Features' },
+  { href: '#trailer', label: 'Gameplay' },
+];
+---
+
+<header class="header" data-header>
+  <nav class="container nav" aria-label="Main">
+    <a href="#top" class="logo" aria-label={`${site.name}, back to top`}><Wordmark sizes="8rem" /></a>
+    <ul>
+      {links.map((l) => <li class="hide-sm"><a href={l.href}>{l.label}</a></li>)}
+      <li><a href="#signup" class="btn btn-primary nav-cta">Get notified</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const header = document.querySelector('[data-header]')!;
+  const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    padding-block: 1rem;
+    padding-top: max(1rem, env(safe-area-inset-top));
+    transition:
+      background-color 0.3s ease,
+      padding 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .header.is-scrolled {
+    padding-block: 0.6rem;
+    background: rgb(19 10 44 / 0.78);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 1px 0 var(--border);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .logo {
+    display: block;
+    width: clamp(6.5rem, 5rem + 4vw, 8rem);
+    /* the logo artwork has glow padding; pull it in so it lines up with the content edge */
+    margin-block: -0.6rem;
+    margin-left: -0.4rem;
+    transition: transform 0.25s ease;
+  }
+  .logo:hover {
+    transform: rotate(-3deg) scale(1.04);
+  }
+  ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+    list-style: none;
+    padding: 0;
+  }
+  ul a:not(.btn) {
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  ul a:not(.btn):hover {
+    color: var(--ink);
+  }
+  .nav-cta {
+    padding: 0.6rem 1.15rem;
+    font-size: 0.95rem;
+  }
+  @media (max-width: 40rem) {
+    .hide-sm {
+      display: none;
+    }
+  }
+</style>

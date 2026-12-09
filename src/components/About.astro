@@ -1,0 +1,51 @@
+---
+import { site } from '../content/site';
+const { eyebrow, title, titleHighlight, paragraphs } = site.about;
+---
+
+<section id="about" class="section about">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="container grid">
+    <div data-reveal>
+      <span class="eyebrow">{eyebrow}</span>
+      <h2>{title} <span class="gradient-text">{titleHighlight}</span></h2>
+    </div>
+    <div class="copy" data-reveal style="--delay: 0.15s">
+      {paragraphs.map((p, i) => <p class={i === 0 ? 'lead' : undefined}>{p}</p>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute;
+    width: 40rem;
+    aspect-ratio: 1;
+    left: -15rem;
+    top: 10%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(188 115 203 / 0.22), transparent 65%);
+    pointer-events: none;
+  }
+  .grid {
+    display: grid;
+    gap: 2rem 4rem;
+    align-items: start;
+  }
+  @media (min-width: 52rem) {
+    .grid {
+      grid-template-columns: 1fr 1.1fr;
+    }
+  }
+  .copy {
+    display: grid;
+    gap: 1.25rem;
+    color: var(--muted);
+  }
+  .copy .lead {
+    color: var(--ink);
+  }
+</style>

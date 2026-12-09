@@ -1,0 +1,305 @@
+---
+import { site } from '../content/site';
+import Wordmark from './Wordmark.astro';
+
+const { video, cta, secondaryCta } = site.hero;
+---
+
+<section id="top" class="hero">
+  <!--
+    Background gameplay video. Its background is pure black, so `mix-blend-mode: screen`
+    makes the black disappear and the character floats over the hero glow with no visible edges.
+  -->
+  <div class="stage" aria-hidden="true">
+    <video
+      class="hero-video"
+      data-hero-video
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      poster={`${video.src}.jpg`}
+      width="854"
+      height="480"
+    >
+      <source src={`${video.src}.webm`} type="video/webm" />
+      <source src={`${video.src}.mp4`} type="video/mp4" />
+    </video>
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="status"><span class="dot" aria-hidden="true"></span>{site.status}</p>
+      <h1>
+        <Wordmark eager class="title" sizes="(min-width: 56rem) 34rem, 80vw" />
+      </h1>
+      <p class="tagline">{site.tagline}</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href={cta.href}>{cta.label}</a>
+        <a class="btn btn-ghost" href={secondaryCta.href}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg>
+          {secondaryCta.label}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">
+    <span class="sr-only" data-label>Pause background video</span>
+    <svg class="i-pause" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"></path></svg>
+    <svg class="i-play" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg>
+  </button>
+
+  <a href="#about" class="scroll-hint" aria-label="Scroll to learn more"><span></span></a>
+</section>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]')!;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]')!;
+  const label = toggle.querySelector('[data-label]')!;
+
+  const setPaused = (paused: boolean) => {
+    if (paused) video.pause();
+    else video.play().catch(() => {});
+    toggle.setAttribute('aria-pressed', String(paused));
+    label.textContent = paused ? 'Play background video' : 'Pause background video';
+  };
+
+  // Respect reduced-motion and data-saver: show the poster still instead of the moving video.
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData) setPaused(true);
+
+  toggle.addEventListener('click', () => setPaused(!video.paused));
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse 45% 40% at var(--glow-x, 50%) var(--glow-y, 28%), rgb(188 115 203 / 0.22), transparent 70%),
+      radial-gradient(ellipse 30% 30% at var(--glow-x, 50%) var(--glow-y, 28%), rgb(141 226 246 / 0.12), transparent 70%),
+      var(--black);
+  }
+
+  /* ---- Video stage (mobile first: across the top of the screen) ---- */
+  .stage {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 48svh;
+    padding-top: 3.5rem; /* clear the header */
+    display: grid;
+    place-items: center;
+    /* Blend + masks live here (not on the video): masks and z-index isolate an element,
+       so the stage must be what blends with the hero background. */
+    mix-blend-mode: screen;
+    /* soften top/bottom in case the wand sparkle or feet touch the frame edge */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 3.5rem, #000 calc(3.5rem + 8%), #000 85%, transparent);
+    mask-image: linear-gradient(to bottom, transparent 3.5rem, #000 calc(3.5rem + 8%), #000 85%, transparent);
+  }
+  .hero-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 70%, var(--bg) 100%);
+  }
+
+  .hero-inner {
+    position: relative; /* paint above the video stage and shade */
+    display: grid;
+    align-items: end;
+    padding-block: 45svh 1.75rem;
+  }
+  .hero-copy {
+    text-align: center;
+    justify-self: center;
+    max-width: 36rem;
+    animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 0 0 1px var(--border);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 0 0 var(--mint);
+    animation: pulse 2s infinite;
+  }
+  h1 {
+    margin-top: 0.5rem;
+  }
+  h1 :global(.title) {
+    width: min(66vw, 22rem);
+    margin-inline: auto;
+    filter: drop-shadow(0 10px 40px rgb(188 115 203 / 0.35));
+  }
+  .tagline {
+    margin-top: 0.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem);
+    font-weight: 500;
+    line-height: 1.25;
+    text-shadow: 0 2px 20px rgb(0 0 0 / 0.8);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.9rem;
+    margin-top: 2rem;
+  }
+
+  /* ---- Wide screens: logo + copy on the left, character on the right ---- */
+  @media (min-width: 56rem) {
+    .hero {
+      --glow-x: 66%;
+      --glow-y: 50%;
+    }
+    .stage {
+      inset: 0 0 0 auto;
+      width: 68%;
+      height: 100%;
+      padding-top: 4rem;
+      /* fade the left edge into the copy, and top/bottom edges */
+      -webkit-mask-image:
+        linear-gradient(to right, transparent, #000 22%),
+        linear-gradient(to bottom, transparent 8%, #000 22%, #000 80%, transparent 95%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to right, transparent, #000 22%),
+        linear-gradient(to bottom, transparent 8%, #000 22%, #000 80%, transparent 95%);
+      mask-composite: intersect;
+    }
+    .hero-video {
+      width: min(100%, 160svh);
+      height: auto;
+      aspect-ratio: 854 / 480;
+      object-fit: contain;
+    }
+    .hero-shade {
+      background:
+        linear-gradient(90deg, rgb(0 0 0 / 0.7) 0%, rgb(0 0 0 / 0.35) 32%, transparent 52%),
+        linear-gradient(180deg, transparent 75%, var(--bg) 100%);
+    }
+    .hero-inner {
+      align-items: center;
+      padding-block: 7rem 6rem;
+    }
+    .hero-copy {
+      text-align: left;
+      justify-self: start;
+    }
+    h1 :global(.title) {
+      width: min(34rem, 42vw);
+      margin-left: -1.25rem; /* artwork glow padding */
+    }
+    .ctas {
+      justify-content: flex-start;
+    }
+  }
+
+  .motion-toggle {
+    position: absolute;
+    right: var(--pad);
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: var(--ink);
+    background: rgb(255 255 255 / 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
+  }
+  .motion-toggle .i-play,
+  .motion-toggle[aria-pressed='true'] .i-pause {
+    display: none;
+  }
+  .motion-toggle[aria-pressed='true'] .i-play {
+    display: block;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 1.75rem;
+    translate: -50% 0;
+    width: 1.6rem;
+    height: 2.6rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+  }
+  .scroll-hint span {
+    position: absolute;
+    left: 50%;
+    top: 0.5rem;
+    width: 0.3rem;
+    height: 0.55rem;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: var(--ink);
+    animation: scroll 1.8s ease-in-out infinite;
+  }
+  @media (max-width: 55.99rem) {
+    .scroll-hint {
+      display: none; /* CTAs sit near the bottom on phones */
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 30px;
+    }
+  }
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 0.6rem transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  @keyframes scroll {
+    0% {
+      opacity: 0;
+      translate: -50% 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 0;
+      translate: -50% 0.8rem;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+</style>

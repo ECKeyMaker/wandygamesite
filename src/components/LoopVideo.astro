@@ -1,0 +1,27 @@
+---
+/**
+ * Muted, looping gameplay clip that only downloads when scrolled near and only plays while visible.
+ * Expects <src>.webm, <src>.mp4 and <src>.jpg (poster) — see scripts/compress-video.sh.
+ */
+import type { Clip } from '../content/site';
+
+interface Props {
+  clip: Clip;
+  class?: string;
+}
+const { clip, class: className } = Astro.props;
+---
+
+<video
+  class={className}
+  data-lazy
+  muted
+  loop
+  playsinline
+  preload="none"
+  poster={`${clip.src}.jpg`}
+  aria-label={clip.alt}
+>
+  <source data-src={`${clip.src}.webm`} type="video/webm" />
+  <source data-src={`${clip.src}.mp4`} type="video/mp4" />
+</video>

@@ -1,0 +1,132 @@
+---
+import { site } from '../content/site';
+const { eyebrow, title, text, video, aspect } = site.trailer;
+---
+
+<section id="trailer" class="section trailer">
+  <div class:list={['container inner', aspect]}>
+    <header class="head" data-reveal>
+      <span class="eyebrow">{eyebrow}</span>
+      <h2>{title}</h2>
+      <p class="lead">{text}</p>
+    </header>
+
+    <div class="player-wrap" data-reveal style="--delay: 0.1s">
+      <div class:list={['player', aspect === 'portrait' && 'phone']} data-player>
+        <!-- Nothing downloads until the visitor presses play. -->
+        <video preload="none" playsinline poster={`${video.src}.jpg`} aria-label={video.alt}>
+          <source data-src={`${video.src}.webm`} type="video/webm" />
+          <source data-src={`${video.src}.mp4`} type="video/mp4" />
+        </video>
+        <button class="play" type="button" data-play aria-label="Play gameplay video">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-player]').forEach((player) => {
+    const video = player.querySelector('video')!;
+    const btn = player.querySelector<HTMLButtonElement>('[data-play]')!;
+    btn.addEventListener('click', () => {
+      video.querySelectorAll<HTMLSourceElement>('source[data-src]').forEach((s) => (s.src = s.dataset.src!));
+      video.load();
+      video.controls = true;
+      video.play().catch(() => {});
+      btn.remove();
+      player.classList.add('is-playing');
+    });
+  });
+</script>
+
+<style>
+  .trailer {
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 60%, rgb(188 115 203 / 0.18), transparent 70%),
+      linear-gradient(180deg, var(--bg), var(--bg-2) 50%, var(--bg));
+  }
+  .inner {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+  .head .lead {
+    margin-top: 1.25rem;
+  }
+
+  .player {
+    position: relative;
+  }
+  .player video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Portrait: phone frame beside the copy */
+  .portrait .player-wrap {
+    justify-self: center;
+    width: min(78vw, 22rem);
+  }
+  @media (min-width: 52rem) {
+    .portrait {
+      grid-template-columns: 1fr auto;
+      gap: 5rem;
+    }
+  }
+
+  /* Landscape: wide 16:9 under the heading */
+  .landscape {
+    text-align: center;
+  }
+  .landscape .head {
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+  .landscape .player {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #000;
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 50px 100px -40px rgb(0 0 0 / 0.9);
+  }
+
+  .play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 5.5rem;
+    height: 5.5rem;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: var(--on-brand);
+    background: var(--brand-gradient);
+    box-shadow: 0 0 0 0.6rem rgb(255 255 255 / 0.15);
+    cursor: pointer;
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+    animation: ring 2.4s ease-out infinite;
+  }
+  .play svg {
+    width: 2.4rem;
+    translate: 0.15rem 0;
+  }
+  .play:hover {
+    transform: scale(1.08);
+  }
+  @keyframes ring {
+    0% {
+      box-shadow: 0 0 0 0 rgb(141 226 246 / 0.55);
+    }
+    100% {
+      box-shadow: 0 0 0 1.6rem rgb(141 226 246 / 0);
+    }
+  }
+</style>

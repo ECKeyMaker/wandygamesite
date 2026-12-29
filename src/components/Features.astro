@@ -1,10 +1,14 @@
 ---
-import { site } from '../content/site';
+import { site, type Feature } from '../content/site';
 import LoopVideo from './LoopVideo.astro';
+
+// Optional section: renders nothing while `features` is commented out in site.ts.
+const features = (site as { features?: Feature[] }).features ?? [];
 
 const accents = ['var(--cyan)', 'var(--orchid)', 'var(--gold)', 'var(--mint)'];
 ---
 
+{features.length > 0 && (
 <section id="features" class="section features">
   <div class="container">
     <header class="head" data-reveal>
@@ -14,7 +18,7 @@ const accents = ['var(--cyan)', 'var(--orchid)', 'var(--gold)', 'var(--mint)'];
 
     <ol class="list">
       {
-        site.features.map((f, i) => (
+        features.map((f, i) => (
           <li class="feature" style={`--accent: ${accents[i % accents.length]}`}>
             <div class="media" data-reveal>
               <div class="blob" aria-hidden="true" />
@@ -33,6 +37,7 @@ const accents = ['var(--cyan)', 'var(--orchid)', 'var(--gold)', 'var(--mint)'];
     </ol>
   </div>
 </section>
+)}
 
 <style>
   .head {

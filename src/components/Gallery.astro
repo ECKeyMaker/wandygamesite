@@ -1,8 +1,12 @@
 ---
-import { site } from '../content/site';
-const { title, images } = site.gallery;
+import { site, type Gallery } from '../content/site';
+
+// Optional section: renders nothing while `gallery` is commented out in site.ts.
+const gallery = (site as { gallery?: Gallery }).gallery;
+const { title = '', images = [] } = gallery ?? {};
 ---
 
+{images.length > 0 && (
 <section class="section gallery" aria-labelledby="gallery-title">
   <div class="container">
     <h2 id="gallery-title" class="title" data-reveal>{title}</h2>
@@ -18,6 +22,7 @@ const { title, images } = site.gallery;
     }
   </ul>
 </section>
+)}
 
 <style>
   .gallery {

@@ -12,12 +12,20 @@ export type Clip = {
   alt: string;
 };
 
+export type Feature = { title: string; text: string; video: Clip };
+export type Gallery = { title: string; images: { src: string; alt: string }[] };
+
+/*
+ * Optional sections: `features` and `gallery` are commented out below for now.
+ * While commented out, the section (and its nav link) is left off the page.
+ * To bring one back, just uncomment it — no other changes needed.
+ */
 export const site = {
   name: 'Wandy',
   url: 'https://wandygame.com', // TODO: your real domain (used for social share cards)
-  tagline: 'A tiny wanderer. A world full of wonder.', // TODO
+  tagline: 'Turn your phone into a musical magic wand', // TODO
   description:
-    'Wandy is an upcoming mobile adventure for iOS and Android. Explore, discover, and get lost in a hand-crafted world.', // TODO
+    'Wandy is a magical rhythm game for iOS and Android.', // TODO
   status: 'Coming soon to iOS & Android',
 
   hero: {
@@ -27,34 +35,15 @@ export const site = {
   },
 
   about: {
-    eyebrow: 'Meet Wandy',
-    title: 'Small hero.',
-    titleHighlight: 'Big adventure.',
+    eyebrow: 'Wandy',
+    title: 'Musical Magic.',
+    titleHighlight: 'No Ads.',
     // TODO: replace with your pitch
     paragraphs: [
-      'Wandy is a cozy-but-clever adventure built for the phone in your hand. Every swipe moves you deeper into a world packed with secrets, quirky characters and puzzles that reward curiosity.',
-      'Play in short bursts on the bus or lose an evening exploring — Wandy is designed to feel great in one hand, with no ads in your way.',
+      'Swish your phone like a musical magic wand to create enchanting melodies.',
+      'The most magical rhythm game on mobile. Feel like a magical wizard as you cast musical spells.',
     ],
   },
-
-  features: [
-    // TODO: replace titles/text and drop matching clips in /public/videos
-    {
-      title: 'Explore a living world',
-      text: 'Wander through hand-crafted biomes that change with the time of day.',
-      video: { src: '/videos/feature-1', alt: 'Exploring the world' },
-    },
-    {
-      title: 'One-thumb controls',
-      text: 'Simple to pick up, satisfying to master. Built for mobile from day one.',
-      video: { src: '/videos/feature-2', alt: 'Touch controls in action' },
-    },
-    {
-      title: 'Puzzles & secrets',
-      text: 'Hidden paths, clever puzzles and collectibles in every corner.',
-      video: { src: '/videos/feature-3', alt: 'Solving a puzzle' },
-    },
-  ] satisfies { title: string; text: string; video: Clip }[],
 
   trailer: {
     eyebrow: 'Gameplay',
@@ -65,16 +54,37 @@ export const site = {
     text: 'Real, unedited gameplay captured on a phone. Tap play — sound on recommended.', // TODO
   },
 
-  gallery: {
-    title: 'Screenshots',
-    // Portrait phone screenshots in /public/images. TODO: replace placeholders.
-    images: [
-      { src: '/images/screenshot-1.jpg', alt: 'Wandy screenshot 1' },
-      { src: '/images/screenshot-2.jpg', alt: 'Wandy screenshot 2' },
-      { src: '/images/screenshot-3.jpg', alt: 'Wandy screenshot 3' },
-      { src: '/images/screenshot-4.jpg', alt: 'Wandy screenshot 4' },
-    ],
-  },
+  // ---- Features: commented out for now — uncomment to show the section again ----
+  // features: [
+  //   // TODO: replace titles/text and drop matching clips in /public/videos
+  //   {
+  //     title: 'Move the phone like a wand',
+  //     text: 'Swish your phone like a wand to cast musical spells and create enchanting melodies.',
+  //     video: { src: '/videos/feature-1', alt: 'Casting musical spells' },
+  //   },
+  //   {
+  //     title: 'One-thumb controls',
+  //     text: 'Simple to pick up, satisfying to master. Built for mobile from day one.',
+  //     video: { src: '/videos/feature-2', alt: 'Touch controls in action' },
+  //   },
+  //   {
+  //     title: 'Global Leaderboard Coming Soon',
+  //     text: 'Compete with players worldwide and see who can cast the most enchanting musical spells.',
+  //     video: { src: '/videos/feature-3', alt: 'Global leaderboard in action' },
+  //   },
+  // ] satisfies Feature[],
+
+  // ---- Screenshots gallery: commented out for now — uncomment to show the section again ----
+  // gallery: {
+  //   title: 'Screenshots',
+  //   // Portrait phone screenshots in /public/images. TODO: replace placeholders.
+  //   images: [
+  //     { src: '/images/screenshot-1.jpg', alt: 'Wandy screenshot 1' },
+  //     { src: '/images/screenshot-2.jpg', alt: 'Wandy screenshot 2' },
+  //     { src: '/images/screenshot-3.jpg', alt: 'Wandy screenshot 3' },
+  //     { src: '/images/screenshot-4.jpg', alt: 'Wandy screenshot 4' },
+  //   ],
+  // } satisfies Gallery,
 
   signup: {
     title: 'Be the first to play',

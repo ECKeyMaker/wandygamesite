@@ -1,8 +1,10 @@
 ---
 import { site } from '../content/site';
 import Wordmark from './Wordmark.astro';
+import { poster, videoSources } from '../lib/media';
 
 const { video, cta, secondaryCta } = site.hero;
+const sources = videoSources(video.src);
 ---
 
 <section id="top" class="hero">
@@ -19,12 +21,11 @@ const { video, cta, secondaryCta } = site.hero;
       loop
       playsinline
       preload="auto"
-      poster={`${video.src}.jpg`}
+      poster={poster(video.src)}
       width="854"
       height="480"
     >
-      <source src={`${video.src}.webm`} type="video/webm" />
-      <source src={`${video.src}.mp4`} type="video/mp4" />
+      {sources.map((s) => <source src={s.src} type={s.type} />)}
     </video>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
@@ -60,16 +61,28 @@ const { video, cta, secondaryCta } = site.hero;
   const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]')!;
   const label = toggle.querySelector('[data-label]')!;
 
-  const setPaused = (paused: boolean) => {
-    if (paused) video.pause();
-    else video.play().catch(() => {});
+  const showPaused = (paused: boolean) => {
     toggle.setAttribute('aria-pressed', String(paused));
     label.textContent = paused ? 'Play background video' : 'Pause background video';
   };
+  const setPaused = (paused: boolean) => {
+    if (paused) video.pause();
+    else video.play().catch(() => showPaused(true));
+    showPaused(paused);
+  };
+  // Keep the button in sync however playback starts or stops.
+  video.addEventListener('play', () => showPaused(false));
+  video.addEventListener('pause', () => showPaused(true));
 
   // Respect reduced-motion and data-saver: show the poster still instead of the moving video.
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData) setPaused(true);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData) {
+    setPaused(true);
+  } else {
+    // Some phones block autoplay (e.g. iPhone Low Power Mode). Try explicitly; if refused,
+    // the button switches to "play" so a tap starts the video.
+    video.play().catch(() => showPaused(true));
+  }
 
   toggle.addEventListener('click', () => setPaused(!video.paused));
 </script>

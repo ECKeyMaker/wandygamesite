@@ -3,6 +3,7 @@ import '@fontsource-variable/fredoka';
 import '@fontsource-variable/nunito';
 import '../styles/global.css';
 import { site } from '../content/site';
+import { poster } from '../lib/media';
 
 const title = `${site.name} — ${site.tagline}`;
 const ogImage = new URL('/images/og-image.png', site.url).href;
@@ -31,7 +32,7 @@ const ogImage = new URL('/images/og-image.png', site.url).href;
     <meta name="twitter:description" content={site.description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <link rel="preload" as="image" href={`${site.hero.video.src}.jpg`} fetchpriority="high" />
+    <link rel="preload" as="image" href={poster(site.hero.video.src)} fetchpriority="high" />
 
     <script is:inline>
       document.documentElement.classList.add('js');

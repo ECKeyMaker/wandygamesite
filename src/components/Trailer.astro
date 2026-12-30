@@ -1,6 +1,11 @@
 ---
 import { site } from '../content/site';
+import { jpegSize, poster, videoSources } from '../lib/media';
 const { eyebrow, title, text, video, aspect } = site.trailer;
+
+// Shape the phone screen to the video itself (via its poster frame) so nothing gets cropped.
+const size = jpegSize(`${video.src}.jpg`) ?? { width: 9, height: 16 };
+const screenRatio = `${size.width} / ${size.height}`;
 ---
 
 <section id="trailer" class="section trailer">
@@ -12,14 +17,18 @@ const { eyebrow, title, text, video, aspect } = site.trailer;
     </header>
 
     <div class="player-wrap" data-reveal style="--delay: 0.1s">
-      <div class:list={['player', aspect === 'portrait' && 'phone']} data-player>
+      <div class:list={['player', aspect === 'portrait' && 'phone fit']} data-player style={`--screen-ratio: ${screenRatio}`}>
         <!-- Nothing downloads until the visitor presses play. -->
-        <video preload="none" playsinline poster={`${video.src}.jpg`} aria-label={video.alt}>
-          <source data-src={`${video.src}.webm`} type="video/webm" />
-          <source data-src={`${video.src}.mp4`} type="video/mp4" />
+        <video preload="none" playsinline poster={poster(video.src)} aria-label={video.alt}>
+          {videoSources(video.src).map((s) => <source data-src={s.src} type={s.type} />)}
         </video>
-        <button class="play" type="button" data-play aria-label="Play gameplay video">
+        <button class="play" type="button" data-play aria-label="Play gameplay video with sound">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg>
+        </button>
+        <!-- Only shown if the browser refuses to play with sound -->
+        <button class="unmute" type="button" data-unmute hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"></path></svg>
+          Tap for sound
         </button>
       </div>
     </div>
@@ -27,16 +36,46 @@ const { eyebrow, title, text, video, aspect } = site.trailer;
 </section>
 
 <script>
+  /** Starting volume when the trailer plays (0–1). Visitors can still change it with the controls. */
+  const INITIAL_VOLUME = 0.75;
+
   document.querySelectorAll<HTMLElement>('[data-player]').forEach((player) => {
     const video = player.querySelector('video')!;
     const btn = player.querySelector<HTMLButtonElement>('[data-play]')!;
-    btn.addEventListener('click', () => {
+    const unmute = player.querySelector<HTMLButtonElement>('[data-unmute]')!;
+
+    const withSound = () => {
+      video.muted = false;
+    };
+
+    btn.addEventListener('click', async () => {
       video.querySelectorAll<HTMLSourceElement>('source[data-src]').forEach((s) => (s.src = s.dataset.src!));
       video.load();
       video.controls = true;
-      video.play().catch(() => {});
       btn.remove();
       player.classList.add('is-playing');
+
+      // The click lets the browser play with sound. Ask for sound explicitly…
+      video.volume = INITIAL_VOLUME; // set once, so a later unmute keeps any volume the visitor chose
+      withSound();
+      try {
+        await video.play();
+      } catch {
+        // …and if a browser still refuses audio, play muted and offer a one-tap unmute.
+        video.muted = true;
+        await video.play().catch(() => {});
+        unmute.hidden = false;
+      }
+    });
+
+    unmute.addEventListener('click', () => {
+      withSound();
+      video.play().catch(() => {});
+      unmute.hidden = true;
+    });
+    // Hide the prompt if they unmute with the native controls instead.
+    video.addEventListener('volumechange', () => {
+      if (!video.muted) unmute.hidden = true;
     });
   });
 </script>
@@ -63,6 +102,24 @@ const { eyebrow, title, text, video, aspect } = site.trailer;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Portrait trailer: the frame wraps the video's own shape instead of a fixed phone shape,
+     so the whole picture shows (no side cropping) and no fake notch covers the game UI. */
+  .player.fit {
+    aspect-ratio: auto;
+    padding: 3%;
+    border-radius: 9% / 5%;
+  }
+  .player.fit video {
+    display: block;
+    height: auto;
+    aspect-ratio: var(--screen-ratio);
+    object-fit: contain;
+    border-radius: 6.5% / 3.7%;
+  }
+  .player.fit::after {
+    display: none;
   }
 
   /* Portrait: phone frame beside the copy */
@@ -113,6 +170,29 @@ const { eyebrow, title, text, video, aspect } = site.trailer;
       transform 0.25s ease,
       box-shadow 0.25s ease;
     animation: ring 2.4s ease-out infinite;
+  }
+  .unmute {
+    position: absolute;
+    left: 50%;
+    top: 12%;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--on-brand);
+    background: var(--brand-gradient);
+    box-shadow: 0 10px 30px -8px var(--glow);
+    cursor: pointer;
+    white-space: nowrap;
+    animation: ring 2.4s ease-out infinite;
+  }
+  .unmute[hidden] {
+    display: none;
   }
   .play svg {
     width: 2.4rem;

@@ -40,6 +40,12 @@ scripts/compress-video.sh  ~/Desktop/trailer.mov trailer trailer
 
 Each run writes `public/videos/<name>.mp4`, `.webm` and `.jpg` (the poster frame).
 
+**Replacing a video by hand?** The `.mp4` is the only file that's required, and browsers use it first. If you swap in a new `.mp4` yourself, **regenerate or delete the `.webm` and `.jpg` of the same name**. Otherwise the poster still image will show the old video.
+
+**Keep a `.webm` for videos with sound (the trailer).** Some browsers, such as VS Code's built-in browser, can show H.264 video but can't play AAC audio. The site tells those browsers the MP4's exact codecs, so they switch to the `.webm` (VP9 + Opus) and play with sound. The `trailer` mode of the compress script creates both files.
+
+You don't need to rename files to get around browser caching. Every build adds a fingerprint of each file's contents to its URL (`hero.mp4?v=…`), so visitors always get the new version.
+
 - **loop** removes the audio and scales the video to 720p. For detailed art, add `CRF=23` before the command for higher quality (the hero uses this).
 - The hero video is set up for footage on a **black background**. The page blends the black away, so the character floats over the page with no visible edges.
 - Use **loop** for the hero and feature clips. Aim for 8–15 seconds so each file stays at a few MB.
